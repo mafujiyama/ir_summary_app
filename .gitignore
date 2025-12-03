@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual env / secrets
+.env
+.venv/
+venv/
+
+# macOS junk
+.DS_Store
+
+# Editor settings
+.vscode/
+.idea/
+
+# Docker logs
+*.log
+
+# Private keys (念のため)
+*.secret
+*.pem

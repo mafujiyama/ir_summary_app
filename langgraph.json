@@ -1,0 +1,9 @@
+{
+  "$schema": "https://raw.githubusercontent.com/langchain-ai/langgraph/main/langgraph.schema.json",
+  "dependencies": [
+    "."
+  ],
+  "graphs": {
+    "ir_graph": "./app/studio_entry.py:graph"
+  }
+}

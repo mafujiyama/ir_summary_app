@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+
+langgraph
+langchain
+langchain-openai
+
+httpx
+pydantic
+
+pypdf          # PDFテキスト抽出用（PoCレベル）
+python-dotenv  # 必要なら
+typing_extensions
+
