@@ -1,5 +1,5 @@
 ------------------ IR要約エージェント ------------------
-# IR LangGraph TDnet PoC
+# IR LangGraph TDnet
 
 日本株の TDnet 開示情報（決算短信・適時開示） を自動取得し、
 PDF を解析して LLM が IR 要約を生成する PoC アプリです。
@@ -10,9 +10,10 @@ LLM による一次分析・要約生成
 TDnet RSS → PDF → テキスト抽出 → AI 要約が全自動で完結
 
 🚀 アーキテクチャ概要
-flowchart TD
-    A[FastAPI /ir-report<br>company を受け取る] --> B[LangGraph<br>StateGraph]
 
+flowchart TD
+
+    A[FastAPI /ir-report<br>company を受け取る] --> B[LangGraph<br>StateGraph]
     B --> C[fetch_tdnet<br>TDnet RSS 取得<br>PDF URL 抽出]
     C --> D[extract_pdf<br>PDF ダウンロード<br>テキスト抽出]
     D --> E[analyze_financials<br>LLM による一次分析]
@@ -70,7 +71,7 @@ uvicorn app.api:api --reload
 ```
 
 
-🔳ディレクトリ構成
+🧱 ディレクトリ構成
 ir_summary_app/
 ├── app/
 │   ├── config.py              # API Key・環境変数
@@ -87,22 +88,22 @@ ir_summary_app/
 ├── Dockerfile
 └── README.md
 
-🔳実行手順　（SwaggerでIR要約を試す）※mac版
-１. Dockerイメージをビルド
+🔳実行手順　（SwaggerでIR要約を試す）※mac版<br>
+１. Dockerイメージをビルド<br>
 cd ~/Desktop/ir_summary_app
 docker build -t ir_summary_app .
 　成功すると表示される→ naming to docker.io/library/ir_summary_app:latest
-
-２. Dockerコンテナを起動(FastAPIを起動)
+<br>
+２. Dockerコンテナを起動(FastAPIを起動)<br>
 ※xxxxxxxxxxにはOPENAI_API_KEYを設定
 docker run --rm -p 8000:8000 \
   -e OPENAI_API_KEY=sk-xxxxxxxxxx \
   ir_summary_app
  成功すると表示される→ INFO:     Uvicorn running on http://0.0.0.0:8000
-
+<br>
 ３. Swagger UIを開く
   http://localhost:8000/docs
-
+<br>
 ４. IR要約を試す
 　Swagger の画面で：
 　・POST /ir-report をクリック
@@ -112,7 +113,7 @@ docker run --rm -p 8000:8000 \
   "company": "トヨタ自動車"
 }
 　・Executeを押下
-
+<br>
 ５. レスポンスを確認
 　以下のようなJSONが返却される
 {
@@ -126,11 +127,11 @@ docker run --rm -p 8000:8000 \
     "error": null
   }
 }
-
+<br>
 補足　LangGraph Studioを起動　Nodeの流れを確認
 LangGraph Studio を使う時は 別コンソール で：
 　langgraph dev
-
+<br>
 Chromeで以下のURLを開く
 Studio UI:
 https://smith.langchain.com/studio/?baseUrl=http://127.0.0.1:2024
