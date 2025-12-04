@@ -1,36 +1,60 @@
 # app/nodes/tdnet_utils.py
-import httpx
+
 import xml.etree.ElementTree as ET
 from typing import List
 
-TDNET_RSS = "https://www.release.tdnet.info/inbs/rss/tdnetx.xml"
+import httpx
+
+# 旧: https://www.release.tdnet.info/inbs/rss/tdnetx.xml（404）
+TDNET_RSS_URL = "https://webapi.yanoshin.jp/webapi/tdnet/list/recent.rss"
 
 
 def fetch_tdnet_rss() -> str:
-    """TDnetのRSSフィードを取得"""
-    resp = httpx.get(TDNET_RSS, timeout=30.0)
-    resp.raise_for_status()
-    return resp.text
+    """
+    TDnet（やのしん WebAPI）の recent RSS を取得して文字列で返す。
+    """
+    with httpx.Client(timeout=10.0) as client:
+        resp = client.get(TDNET_RSS_URL)
+        resp.raise_for_status()
+        return resp.text
 
 
 def parse_tdnet_rss_for_company(rss_xml: str, keyword: str) -> List[str]:
     """
     RSS XML を解析し、
-    ・タイトル or 企業名に keyword が含まれる
-    ・PDFリンクがある
+    ・<title> に keyword（会社名など）が含まれる
+    ・<link> に URL がある
     ものの URL を抽出する
     """
-    root = ET.fromstring(rss_xml)
-    items = root.findall(".//item")
+    try:
+        root = ET.fromstring(rss_xml)
+    except ET.ParseError:
+        return []
 
-    pdf_urls = []
+    channel = root.find("channel")
+    if channel is None:
+        return []
 
-    for item in items:
-        title = item.find("title").text if item.find("title") is not None else ""
-        link = item.find("link").text if item.find("link") is not None else ""
+    pdf_urls: List[str] = []
 
-        if keyword in title:
+    for item in channel.findall("item"):
+        title_el = item.find("title")
+        link_el = item.find("link")
+
+        title = title_el.text if (title_el is not None and title_el.text) else ""
+        link = link_el.text.strip() if (link_el is not None and link_el.text) else ""
+
+        # もし rd.php?付きのURLなら、?以降をそのまま本体URLとして使う
+        if link.startswith("https://webapi.yanoshin.jp/rd.php?"):
+            link = link.split("?", 1)[1]
+
+        # キーワード（会社名など）がタイトルに含まれているか
+        if keyword and (keyword in title):
+            # PDFリンクに限りたい場合はこの条件を維持
             if link.lower().endswith(".pdf"):
                 pdf_urls.append(link)
+            # 必要なら「PDF以外も拾う」場合は else 側で append してもOK
+            # else:
+            #     pdf_urls.append(link)
 
     return pdf_urls

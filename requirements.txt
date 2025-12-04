@@ -12,3 +12,6 @@ pypdf          # PDFテキスト抽出用（PoCレベル）
 python-dotenv  # 必要なら
 typing_extensions
 
+cryptography>=3.3
+pypdf>=4.0
+

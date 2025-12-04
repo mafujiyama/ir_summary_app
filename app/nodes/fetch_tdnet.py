@@ -34,3 +34,7 @@ def fetch_tdnet_node(state: IRState) -> IRState:
         state["error"] = f"TDnet RSS取得中にエラー発生: {e}"
         state["tdnet_urls"] = []
         return state
+
+rss_xml = fetch_tdnet_rss()
+print("=== TDNET RSS (first 500 chars) ===")
+print(rss_xml[:500])
